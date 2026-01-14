@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Birthday Challenge | لغز عيد الميلاد</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ========================================
+           CSS VARIABLES & ROOT
+           ========================================
+        */
+        :root {
+            --bg-dark: #0f0c29;
+            --gradient-main: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --gold: #ffd700;
+            --neon-blue: #00d2ff;
+            --neon-pink: #ff0055;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --success: #00ff88;
+            --error: #ff4b2b;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* ========================================
+           GLOBAL STYLES
+           ========================================
+        */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* ========================================
+           PARTICLES BACKGROUND
+           ========================================
+        */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: var(--gradient-main);
+        }
+
+        /* ========================================
+           MAIN CARD STYLING
+           ========================================
+        */
+        .main-card {
+            position: relative;
+            width: 90%;
+            max-width: 650px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5), 
+                        inset 0 0 20px rgba(255,255,255,0.05);
+            transform-style: preserve-3d;
+            animation: cardFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0) rotateX(2deg); }
+            50% { transform: translateY(-20px) rotateX(-2deg); }
+        }
+
+        /* ========================================
+           TYPOGRAPHY
+           ========================================
+        */
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(to right, var(--gold), #ffffff);
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .riddle-text {
+            font-size: 1.4rem;
+            color: #ecf0f1;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ========================================
+           INPUT & INTERACTION
+           ========================================
+        */
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        input {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            transition: var(--transition);
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
+            background: rgba(0,0,0,0.5);
+        }
+
+        /* ========================================
+           BUTTONS
+           ========================================
+        */
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-check {
+            background: linear-gradient(45deg, var(--neon-blue), #0051ff);
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 81, 255, 0.3);
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, var(--success), #00a35c);
+            color: #0f0c29;
+            box-shadow: 0 10px 20px rgba(0, 255, 136, 0.3);
+            display: none; /* مخفي في البداية */
+        }
+
+        .btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            filter: brightness(1.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* ========================================
+           PROGRESS & FEEDBACK
+           ========================================
+        */
+        .progress-wrapper {
+            margin-bottom: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--neon-pink), var(--gold));
+            transition: width 1s ease;
+        }
+
+        .feedback-msg {
+            margin-top: 20px;
+            font-weight: bold;
+            height: 24px;
+            transition: var(--transition);
+        }
+
+        /* ========================================
+           FINAL SCREEN
+           ========================================
+        */
+        #victory-screen {
+            display: none;
+            animation: zoomIn 0.8s ease-out;
+        }
+
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .gift-box {
+            font-size: 6rem;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 20px var(--gold));
+            animation: wobble 2s infinite;
+        }
+
+        @keyframes wobble {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        /* ========================================
+           ANIMATION UTILITIES
+           ========================================
+        */
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .fade-out { opacity: 0; transform: translateY(-20px); transition: 0.5s; }
+        .fade-in { opacity: 1; transform: translateY(0); transition: 0.5s; }
+@media (max-width: 600px) {
+  .main-card {
+    padding: 30px 20px;
+  }
+
+  .header-title {
+    font-size: 2rem;
+  }
+
+  .riddle-text {
+    font-size: 1.2rem;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-js"></canvas>
+
+    <div class="main-card" id="game-card">
+        <div class="progress-wrapper">
+            <div class="progress-info">
+                <span id="step-counter">اللغز 1 من 4</span>
+                <span id="percentage">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="quiz-content">
+            <h1 class="header-title">تحدي عيد الميلاد</h1>
+            
+            <div class="riddle-text" id="riddle-display">
+                </div>
+
+            <div class="input-group">
+                <input type="text" id="user-answer" placeholder="اكتب إجابتك هنا..." autocomplete="off">
+            </div>
+
+            <div class="btn-container">
+                <button id="check-btn" class="btn btn-check" onclick="logic.verify()">
+                    <span>تحقق من الإجابة</span>
+                    <i>🔍</i>
+                </button>
+                <button id="next-btn" class="btn btn-next" onclick="logic.next()">
+                    <span>السؤال التالي</span>
+                    <i>➡️</i>
+                </button>
+            </div>
+
+            <div id="status-msg" class="feedback-msg"></div>
+        </div>
+
+        <div id="victory-screen">
+            <h1 class="header-title" style="color: var(--success);">شطوره يا ماما </h1>
+            <div class="gift-box">🎁</div>
+            <p style="font-size: 1.5rem; color: white;">كل سنة وأنت طيبة يا احلي ماما </p>
+            <p style="color: var(--gold); margin-top: 10px;">الآن يمكنك الحصول على هديتك الكبرى</p>
+            <button class="btn btn-check" style="margin: 30px auto;" onclick="location.reload()">إعادة التحدي</button>
+        </div>
+    </div>
+
+    <audio id="snd-success" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+    <audio id="snd-error" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3"></audio>
+
+    <script>
+        /**
+         * ============================================================
+         * CORE GAME LOGIC OBJECT
+         * ============================================================
+         */
+        const logic = {
+            currentIndex: 0,
+            
+            // قاعدة بيانات الألغاز
+            questions: [
+                { 
+                    q: "الورقة الأولى مع ابنك الكبير المبرمج الخطير", 
+                     
+                    a: "احمد",
+                 
+                },
+                { 
+                    q: "الورقة الثانية في مكان أنت والبيت كله بتستخدموه في الصيف بس وقت الحر", 
+                    a: "14/1/1988",
+                 
+                },
+                { 
+                    q: "مكان فيه حاجات جديدة بتنمو.. فين هذا المكان؟", 
+                    a: "2000",
+                   
+                },
+                { 
+                    q: "الهدية الجديدة في أكبر هدية قديمة.. ربط الأحداث يوصلك للحل", 
+                    a: "1500",
+                   
+                }
+            ],
+
+            // دالة بدء اللعبة
+            init: function() {
+                this.renderQuestion();
+                this.initParticles();
+                console.log("Game Engine Started...");
+            },
+
+            // عرض السؤال الحالي
+            renderQuestion: function() {
+                const q = this.questions[this.currentIndex];
+                const display = document.getElementById('riddle-display');
+                
+                display.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    display.innerText = q.q;
+                    display.classList.remove('fade-out');
+                    display.classList.add('fade-in');
+                    
+                    document.getElementById('step-counter').innerText = `اللغز ${this.currentIndex + 1} من ${this.questions.length}`;
+                    this.updateProgressBar();
+                }, 500);
+
+                // إعادة ضبط الواجهة
+                document.getElementById('user-answer').value = "";
+                document.getElementById('user-answer').disabled = false;
+                document.getElementById('next-btn').style.display = "none";
+                document.getElementById('check-btn').style.display = "flex";
+                document.getElementById('status-msg').innerText = "";
+            },
+
+            // التحقق من الإجابة
+            verify: function() {
+                const userVal = document.getElementById('user-answer').value.trim();
+                const correctVal = this.questions[this.currentIndex].a;
+                const status = document.getElementById('status-msg');
+                const card = document.getElementById('game-card');
+
+                if (userVal === correctVal) {
+                    this.handleSuccess(status);
+                } else {
+                    this.handleError(status, card);
+                }
+            },
+
+            handleSuccess: function(status) {
+                status.innerText = "شطوره يا ماما! اضغطي على التالي";
+                status.style.color = "var(--success)";
+                document.getElementById('user-answer').disabled = true;
+                document.getElementById('check-btn').style.display = "none";
+                document.getElementById('next-btn').style.display = "flex";
+                document.getElementById('snd-success').play();
+                this.launchConfetti();
+            },
+
+            handleError: function(status, card) {
+                status.innerText = "للاسف غلط.. حاولي مرة ثانية";
+                status.style.color = "var(--error)";
+                card.classList.add('shake');
+                document.getElementById('snd-error').play();
+                setTimeout(() => card.classList.remove('shake'), 500);
+            },
+
+            // الانتقال للسؤال التالي
+            next: function() {
+                this.currentIndex++;
+                if (this.currentIndex < this.questions.length) {
+                    this.renderQuestion();
+                } else {
+                    this.showVictory();
+                }
+            },
+
+            updateProgressBar: function() {
+                const prog = (this.currentIndex / this.questions.length) * 100;
+                document.getElementById('progress-fill').style.width = prog + "%";
+                document.getElementById('percentage').innerText = Math.round(prog) + "%";
+            },
+
+            showVictory: function() {
+                document.getElementById('quiz-content').style.display = "none";
+                document.getElementById('victory-screen').style.display = "block";
+                document.getElementById('progress-fill').style.width = "100%";
+                document.getElementById('percentage').innerText = "100%";
+                this.launchConfetti();
+            },
+            initParticles: function() {
+                const canvas = document.getElementById('particles-js');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                let particlesArray = [];
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 3 + 1;
+                        this.speedX = Math.random() * 1 - 0.5;
+                        this.speedY = Math.random() * 1 - 0.5;
+                        this.color = 'rgba(255,215,0,0.5)';
+                    }
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        if (this.size > 0.2) this.size -= 0.01;
+                    }
+                    draw() {
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                function handleParticles() {
+                    for (let i = 0; i < particlesArray.length; i++) {
+                        particlesArray[i].update();
+                        particlesArray[i].draw();
+                        if (particlesArray[i].size <= 0.3) {
+                            particlesArray.splice(i, 1);
+                            i--;
+                        }
+                    }
+                }
+
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    if (particlesArray.length < 100) {
+                        particlesArray.push(new Particle());
+                    }
+                    handleParticles();
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            },
+
+            launchConfetti: function() {
+     
+                console.log("Confetti Deployed!");
+            }
+        };
+
+        window.onload = () => logic.init();
+
+        
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('next-btn').style.display === "flex") {
+                    logic.next();
+                } else {
+                    logic.verify();
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
